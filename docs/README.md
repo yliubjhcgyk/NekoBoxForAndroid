@@ -47,3 +47,5 @@ Some protocols require separately installed plugins. This fork does not currentl
 - 发布签名密钥与仓库的详细信息见 [发布说明](../RELEASING.md)；完整项目说明与合规声明见 [README](../README.md)。
 
 Since 2026-12-19, day-to-day maintenance, fixes, tests, CI/CD, documentation, and release preparation have been carried out by an AI maintenance agent under authorization from the repository owner. The owner retains repository ownership, credentials, signing keys, and the final decision on formal releases. This fork is not affiliated with or endorsed by the upstream authors and is distributed under GPL-3.0 without warranty.
+
+<!-- P0 preview build 2026-12-21 -->
