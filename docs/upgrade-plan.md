@@ -328,3 +328,10 @@ v1.7.0 完成了 1.12 → 1.14 的核心大版本升级，随后的 v1.7.1–v1.
 - **真机验证**: 维护者 Xiaomi 2211133C（Android 16）预览包验证通过：订阅更新 103 节点、删除 0、无崩溃。
 - **未验证**: 事务性写入无 JVM 单测（Room 需 Android 运行时），靠编译+CI+真机覆盖；跳过节点的用户侧提示属 P1，尚未做。
 - **回滚**: v1.7.12 同签名可直接降级覆盖。
+
+## 2026-12-22 P1 merged + preview
+
+- PR #11 (P1-1 parse results) merged as 98b0822; PR #15 (P1 complete + interface monitor fix) merged after CI green.
+- Original stacked PRs #12/#13/#14 closed: a stack-push mix-up had scrambled remote branch trees (mixed file versions, missing files), causing CI compile failures while local builds passed. Lesson: verify remote tree SHAs against local branch trees after every stack push.
+- v1.7.13 cannot-connect root cause: libcore default-interface monitor was a stub returning nil; sing-box 1.14 pauses network when the default interface is nil and cannot recover after network transitions. Fixed with a real monitor pushing interface state on every network change.
+- Preview build for device validation: network-switch recovery (Wi-Fi/mobile, airplane toggle), subscription skip reporting, bad-subscription retention, traffic card, TUIC/SIP008 import. v1.7.14 publish only after device feedback + Jack confirmation.
