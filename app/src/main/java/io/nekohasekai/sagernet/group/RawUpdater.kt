@@ -78,20 +78,8 @@ object RawUpdater : GroupUpdater() {
             }
             parseResult = parseRawDetailed(content)
 
-            // Only overwrite traffic info when the panel sent it; a missing
-            // header must not erase previously known values.
-            val userinfoHeader =
+            subscription.subscriptionUserinfo =
                 Util.getStringBox(response.getHeader("Subscription-Userinfo"))
-            if (userinfoHeader.isNotBlank()) {
-                subscription.subscriptionUserinfo = userinfoHeader
-            }
-            // Respect the panel-suggested refresh interval when auto-update
-            // is enabled (clamped to sane bounds).
-            if (subscription.autoUpdate) {
-                SubscriptionUserinfo.parseUpdateIntervalMinutes(
-                    Util.getStringBox(response.getHeader("profile-update-interval"))
-                )?.let { subscription.autoUpdateDelay = it }
-            }
 
             // 修改默认名字
             if (proxyGroup.name?.startsWith("Subscription #") == true) {
@@ -244,18 +232,6 @@ object RawUpdater : GroupUpdater() {
 
         subscription.lastUpdated = (System.currentTimeMillis() / 1000).toInt()
         SagerDatabase.groupDao.updateGroup(proxyGroup)
-        }
-
-        // If the selected proxy was deleted by this update, move the
-        // selection to the first remaining proxy instead of leaving a
-        // dangling id that fails at connect time.
-        if (DataStore.selectedProxy != 0L &&
-            toDelete.any { it.id == DataStore.selectedProxy }
-        ) {
-            val firstRemaining = SagerDatabase.proxyDao
-                .getByGroup(proxyGroup.id).firstOrNull()
-            DataStore.selectedProxy = firstRemaining?.id ?: 0L
-            Logs.d("Selected proxy deleted by update; selection moved to ${DataStore.selectedProxy}")
         }
         finishUpdate(proxyGroup)
 
