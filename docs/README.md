@@ -35,9 +35,9 @@ This is the **AI-maintained fork** of NekoBox for Android, continuing the archiv
 
 ## Plugins
 
-部分协议需要单独安装插件；本分支目前不重建、不签名插件。相关入口和下载仍指向 [上游插件仓库](https://github.com/MatsuriDayo/plugins/releases)。请只安装来源可信、与当前应用兼容的插件；使用第三方插件产生的风险由使用者承担。
+插件支持已移除：应用不再发现或执行外部插件。Trojan-Go、NaïveProxy、Mieru 与 Hysteria 1 非 UDP（FakeTCP/WeChat Video）节点连接时明确提示不支持，导入/订阅更新时跳过并计数报告；存量节点保留只读显示，可删除或导出通用链接。Hysteria 1 UDP 与 Hysteria 2 由 sing-box 内核原生支持，不受影响。
 
-Some protocols require separately installed plugins. This fork does not currently rebuild or sign them; download links still point to the [upstream plugin repository](https://github.com/MatsuriDayo/plugins/releases). Install only plugins from trusted sources.
+Plugin support has been removed: the app no longer discovers or executes external plugins. Trojan-Go, NaïveProxy, Mieru and Hysteria 1 non-UDP (FakeTCP/WeChat Video) profiles fail to connect with a clear unsupported message and are skipped with a counted report on import/subscription update; stored profiles stay readable and can be deleted or exported as universal links. Hysteria 1 UDP and Hysteria 2 run natively in the sing-box core and are unaffected.
 
 ## AI maintenance and compliance
 
