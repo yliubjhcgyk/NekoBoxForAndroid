@@ -634,6 +634,9 @@
     <string name="skip_reason_unsupported_version">unsupported protocol version</string>
     <string name="skip_reason_malformed_entry">malformed entry</string>
     <string name="skip_reason_traffic_notice">provider traffic notice, not a proxy</string>
+    <string name="skip_reason_unsupported_plugin">plugin profile no longer supported (plugin support removed)</string>
+    <string name="profile_unsupported_plugin">%1$s is no longer supported: plugin support was removed. The profile is kept read-only; delete it or use another profile.</string>
+    <string name="unsupported_suffix">(unsupported)</string>
     <string name="warning_legacy_dns_ignored">The config uses the legacy sing-box DNS format (removed in 1.14); proxies were imported, the DNS part was ignored</string>
     <string name="warning_dialer_proxy_ignored">Some proxies dial through another proxy/group (dialer-proxy); the chain was not imported</string>
     <string name="update_failed_network_interface">Network interface unavailable: the system gave the core no default interface. Toggle Wi-Fi/mobile data or restart the service, then retry</string>

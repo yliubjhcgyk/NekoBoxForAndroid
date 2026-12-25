@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-12-25T07:18:50Z",
-  "updated_at": "2026-12-25T08:46:51Z",
+  "updated_at": "2026-12-25T09:38:26Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -95,9 +95,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "0db0b8e2e1211dc1222bb05ad47ebacbbc6139fe402012de7eadecb86cf992ca",
-      "size": 42114,
-      "normalized_sha256": "0db0b8e2e1211dc1222bb05ad47ebacbbc6139fe402012de7eadecb86cf992ca"
+      "sha256": "5df62bc56bb2373f4c10bc56b9a6b638c299548b6ebabd6a12efc297b7e4fbc5",
+      "size": 39555,
+      "normalized_sha256": "5df62bc56bb2373f4c10bc56b9a6b638c299548b6ebabd6a12efc297b7e4fbc5"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -297,9 +297,9 @@
     },
     "app/src/main/java/io/nekohasekai/sagernet/bg/BaseService.kt": {
       "role": "index",
-      "sha256": "be17eb80be939f39bddc55c352c2e418ff39320718286cd2817af4a806bd41d5",
-      "size": 18402,
-      "normalized_sha256": "be17eb80be939f39bddc55c352c2e418ff39320718286cd2817af4a806bd41d5"
+      "sha256": "f55a8c7d1535341f5518520a0ee4794222f4a8ec0710a72ba4a5be399392a8e3",
+      "size": 18094,
+      "normalized_sha256": "f55a8c7d1535341f5518520a0ee4794222f4a8ec0710a72ba4a5be399392a8e3"
     },
     "app/src/main/java/io/nekohasekai/sagernet/bg/Executable.kt": {
       "role": "index",
@@ -351,9 +351,9 @@
     },
     "app/src/main/java/io/nekohasekai/sagernet/bg/proto/BoxInstance.kt": {
       "role": "index",
-      "sha256": "1801a194c852838533048ec721919c9bc7afdac8bd2d705007047ac76e0b2a1c",
-      "size": 8236,
-      "normalized_sha256": "1801a194c852838533048ec721919c9bc7afdac8bd2d705007047ac76e0b2a1c"
+      "sha256": "edcdae18e48764af36ff58148b0de3c36253113d575a1aa171b0cac8bfc92c3c",
+      "size": 991,
+      "normalized_sha256": "edcdae18e48764af36ff58148b0de3c36253113d575a1aa171b0cac8bfc92c3c"
     },
     "app/src/main/java/io/nekohasekai/sagernet/bg/proto/ConnectionTestOrchestrator.kt": {
       "role": "index",
@@ -417,9 +417,9 @@
     },
     "app/src/main/java/io/nekohasekai/sagernet/database/ProxyEntity.kt": {
       "role": "index",
-      "sha256": "4b3b719dd1283256b647e3876a660feff870b780c3ade957911c5627fa94890c",
-      "size": 18079,
-      "normalized_sha256": "4b3b719dd1283256b647e3876a660feff870b780c3ade957911c5627fa94890c"
+      "sha256": "aaa532702550f11fa8484b55e40b98ea41a52f8a24f84bc61fd4e2f59971d39f",
+      "size": 17481,
+      "normalized_sha256": "aaa532702550f11fa8484b55e40b98ea41a52f8a24f84bc61fd4e2f59971d39f"
     },
     "app/src/main/java/io/nekohasekai/sagernet/database/ProxyGroup.kt": {
       "role": "index",
@@ -489,9 +489,9 @@
     },
     "app/src/main/java/io/nekohasekai/sagernet/fmt/ConfigBuilder.kt": {
       "role": "index",
-      "sha256": "0dfdd17e5abd61f7ab7a52c2716d257a6f80464f8be47922c6698457b720ac9d",
-      "size": 29951,
-      "normalized_sha256": "0dfdd17e5abd61f7ab7a52c2716d257a6f80464f8be47922c6698457b720ac9d"
+      "sha256": "a4941441a49df9bc5fbb95b54b6cf4d56c7a633c03e4a83ebdd40f1389b80066",
+      "size": 27370,
+      "normalized_sha256": "a4941441a49df9bc5fbb95b54b6cf4d56c7a633c03e4a83ebdd40f1389b80066"
     },
     "app/src/main/java/io/nekohasekai/sagernet/fmt/ConfigBuilderParts.kt": {
       "role": "index",
@@ -510,12 +510,6 @@
       "sha256": "749d7ecbbcda03df4cf9e608ea57f6b80d39aabe5772167ed18cfad07e565319",
       "size": 5785,
       "normalized_sha256": "749d7ecbbcda03df4cf9e608ea57f6b80d39aabe5772167ed18cfad07e565319"
-    },
-    "app/src/main/java/io/nekohasekai/sagernet/fmt/PluginEntry.kt": {
-      "role": "index",
-      "sha256": "58b651df5eb031efa06b27633d849b1387bda1c360cd2628bd8ccc7bef0a3dcd",
-      "size": 1970,
-      "normalized_sha256": "58b651df5eb031efa06b27633d849b1387bda1c360cd2628bd8ccc7bef0a3dcd"
     },
     "app/src/main/java/io/nekohasekai/sagernet/fmt/Serializable.kt": {
       "role": "index",
@@ -561,9 +555,9 @@
     },
     "app/src/main/java/io/nekohasekai/sagernet/fmt/hysteria/HysteriaFmt.kt": {
       "role": "index",
-      "sha256": "7c89c571b18fffb67b4522471b78b2dc0c85c8cdb0c702fd7154d38598652861",
-      "size": 12505,
-      "normalized_sha256": "7c89c571b18fffb67b4522471b78b2dc0c85c8cdb0c702fd7154d38598652861"
+      "sha256": "e0df1da14de6f84ba24d46875e148d28ddc8e398cd0a5a8e012e984ce7bbc944",
+      "size": 10601,
+      "normalized_sha256": "e0df1da14de6f84ba24d46875e148d28ddc8e398cd0a5a8e012e984ce7bbc944"
     },
     "app/src/main/java/io/nekohasekai/sagernet/fmt/internal/ChainBean.java": {
       "role": "index",
@@ -583,23 +577,11 @@
       "size": 3295,
       "normalized_sha256": "b60475cf5cfdfe72583c835ba95dd38873f38c74c09ada8961d23af81f936fcd"
     },
-    "app/src/main/java/io/nekohasekai/sagernet/fmt/mieru/MieruFmt.kt": {
-      "role": "index",
-      "sha256": "d71fd2d49ab41d65b12c6abc52d31b0bee0412487dccdf9d4be4e326a52f2177",
-      "size": 2507,
-      "normalized_sha256": "d71fd2d49ab41d65b12c6abc52d31b0bee0412487dccdf9d4be4e326a52f2177"
-    },
     "app/src/main/java/io/nekohasekai/sagernet/fmt/naive/NaiveBean.java": {
       "role": "index",
       "sha256": "95dfc6969ee1f2dbd20e2f4907cf92515bc6d6b87159953b7127ab2bc93bdadb",
       "size": 2806,
       "normalized_sha256": "95dfc6969ee1f2dbd20e2f4907cf92515bc6d6b87159953b7127ab2bc93bdadb"
-    },
-    "app/src/main/java/io/nekohasekai/sagernet/fmt/naive/NaiveFmt.kt": {
-      "role": "index",
-      "sha256": "221ed390c3dd5ee1a0454fb6874692924e5ab636ed1987053b9fa4b8fa3e5539",
-      "size": 3155,
-      "normalized_sha256": "221ed390c3dd5ee1a0454fb6874692924e5ab636ed1987053b9fa4b8fa3e5539"
     },
     "app/src/main/java/io/nekohasekai/sagernet/fmt/shadowsocks/ShadowsocksBean.java": {
       "role": "index",
@@ -654,12 +636,6 @@
       "sha256": "7adcba9dd18774afa6420d9e3991e471bb82681b3575c5ff47a6205a7fc5ea8e",
       "size": 5038,
       "normalized_sha256": "7adcba9dd18774afa6420d9e3991e471bb82681b3575c5ff47a6205a7fc5ea8e"
-    },
-    "app/src/main/java/io/nekohasekai/sagernet/fmt/trojan_go/TrojanGoFmt.kt": {
-      "role": "index",
-      "sha256": "2cbf2059ec2c626498e74c3285d7b4f90f488e8578b0a4f901252978a4830c9b",
-      "size": 5106,
-      "normalized_sha256": "2cbf2059ec2c626498e74c3285d7b4f90f488e8578b0a4f901252978a4830c9b"
     },
     "app/src/main/java/io/nekohasekai/sagernet/fmt/tuic/TuicBean.java": {
       "role": "index",
@@ -855,9 +831,9 @@
     },
     "app/src/main/java/io/nekohasekai/sagernet/ui/ConfigurationFragment.kt": {
       "role": "index",
-      "sha256": "0c90b970799d0e9c0cb6262c723c4062a085d71072f7f305599093b5dd64d084",
-      "size": 78169,
-      "normalized_sha256": "0c90b970799d0e9c0cb6262c723c4062a085d71072f7f305599093b5dd64d084"
+      "sha256": "9c5453d334d914c38b2eb27be64778fd1a0e514d3acd1c3706281da8edd6ff58",
+      "size": 77349,
+      "normalized_sha256": "9c5453d334d914c38b2eb27be64778fd1a0e514d3acd1c3706281da8edd6ff58"
     },
     "app/src/main/java/io/nekohasekai/sagernet/ui/GroupFragment.kt": {
       "role": "index",
@@ -879,9 +855,9 @@
     },
     "app/src/main/java/io/nekohasekai/sagernet/ui/MainActivity.kt": {
       "role": "index",
-      "sha256": "3f179e2a6050d1bcb8ebf38397208eacd3e4614b9298f404877ac2def8335e50",
-      "size": 18088,
-      "normalized_sha256": "3f179e2a6050d1bcb8ebf38397208eacd3e4614b9298f404877ac2def8335e50"
+      "sha256": "d17b25de02d04bd9d0c54206066d0101d3d8d6741669a22924afc435bcdd4da0",
+      "size": 15956,
+      "normalized_sha256": "d17b25de02d04bd9d0c54206066d0101d3d8d6741669a22924afc435bcdd4da0"
     },
     "app/src/main/java/io/nekohasekai/sagernet/ui/NamedFragment.kt": {
       "role": "index",
@@ -1248,12 +1224,6 @@
       "sha256": "2a6bed46106612ef4f901fc9b7929b5fae559fc3703d612233de0abc4551ee89",
       "size": 5144,
       "normalized_sha256": "2a6bed46106612ef4f901fc9b7929b5fae559fc3703d612233de0abc4551ee89"
-    },
-    "app/src/main/java/moe/matsuri/nb4a/plugin/Plugins.kt": {
-      "role": "index",
-      "sha256": "0bfa066997826bb738d5b1694dc6cd5c5fb978e453190e867ab98a8c50a01e3b",
-      "size": 4217,
-      "normalized_sha256": "0bfa066997826bb738d5b1694dc6cd5c5fb978e453190e867ab98a8c50a01e3b"
     },
     "app/src/main/java/moe/matsuri/nb4a/proxy/PreferenceBinding.kt": {
       "role": "index",

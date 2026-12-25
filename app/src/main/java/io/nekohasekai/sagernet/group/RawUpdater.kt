@@ -11,7 +11,6 @@ import io.nekohasekai.sagernet.fmt.shadowsocks.ShadowsocksBean
 import io.nekohasekai.sagernet.fmt.shadowsocks.parseShadowsocks
 import io.nekohasekai.sagernet.fmt.socks.SOCKSBean
 import io.nekohasekai.sagernet.fmt.trojan.TrojanBean
-import io.nekohasekai.sagernet.fmt.trojan_go.parseTrojanGo
 import io.nekohasekai.sagernet.fmt.tuic.TuicBean
 import io.nekohasekai.sagernet.fmt.v2ray.StandardV2RayBean
 import io.nekohasekai.sagernet.fmt.v2ray.VMessBean
@@ -460,6 +459,17 @@ object RawUpdater : GroupUpdater() {
     private fun parseClashProxy(
         proxy: Map<String, Any?>
     ): Pair<AbstractBean?, SkipReason?> {
+        // Plugin types are recognized only to be skipped and counted.
+        when (proxy["type"].yamlStr()) {
+            "mieru", "naive", "trojan-go" ->
+                return null to SkipReason.UNSUPPORTED_PLUGIN
+            "hysteria" -> {
+                val protocol = proxy["protocol"].yamlStr()
+                if (!protocol.isNullOrBlank() && protocol != "udp") {
+                    return null to SkipReason.UNSUPPORTED_PLUGIN
+                }
+            }
+        }
         // Note: YAML numbers parsed as "Long"
         val bean = when (proxy["type"].yamlStr()) {
             "socks5" -> SOCKSBean().apply {
@@ -1031,9 +1041,12 @@ object RawUpdater : GroupUpdater() {
                 }
 
                 json.has("remote_addr") -> {
-                    val (usable, skipped) =
-                        listOf(json.parseTrojanGo()).splitUsableProxies()
-                    return ParseResult(usable, skipped)
+                    // Trojan-Go plugin config: recognized only to be
+                    // skipped and counted, credentials are not parsed.
+                    return ParseResult(
+                        emptyList(),
+                        listOf(SkippedProxy(1, null, SkipReason.UNSUPPORTED_PLUGIN)),
+                    )
                 }
 
                 json.has("outbounds") -> {

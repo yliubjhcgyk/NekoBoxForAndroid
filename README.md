@@ -79,15 +79,12 @@ source version. Please do not download it.**
 * TUIC
 * Hysteria 1/2
 * WireGuard
-* Trojan-Go (trojan-go-plugin)
-* NaïveProxy (naive-plugin)
-* Mieru (mieru-plugin)
+插件支持已移除：Trojan-Go、NaïveProxy、Mieru 与 Hysteria 1 非 UDP（FakeTCP/WeChat Video）节点不再可连接或导入；存量节点保留只读显示，导入时跳过并计数报告。Hysteria 1 UDP 与 Hysteria 2 由 sing-box 内核原生支持。详见[插件文档](docs/README.md#plugins)。
 
-请到[插件文档](docs/README.md#plugins)了解需要单独安装的插件；相关插件仍来自上游插件仓库，本分支不重建也不签名。
-
-See [the plugins section](docs/README.md#plugins) for protocols that require a separate plugin.
-Those plugins still come from the upstream plugin repository and are not rebuilt or signed by
-this fork.
+Plugin support has been removed: Trojan-Go, NaïveProxy, Mieru and Hysteria 1 non-UDP
+(FakeTCP/WeChat Video) profiles can no longer connect or be imported; stored profiles stay
+readable and imports skip them with a counted report. Hysteria 1 UDP and Hysteria 2 run
+natively in the sing-box core. See [the plugins section](docs/README.md#plugins).
 
 ## 支持的订阅格式 / Supported Subscription Format
 
