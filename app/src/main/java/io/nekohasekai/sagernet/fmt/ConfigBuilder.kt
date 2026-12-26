@@ -69,7 +69,7 @@ private fun currentConfigBuildSettings(forTest: Boolean): ConfigBuildSettings {
         ipv6Mode = DataStore.ipv6Mode,
         logLevel = DataStore.logLevel,
         tunImplementation = DataStore.tunImplementation,
-        mtu = settings.mtu,
+        mtu = DataStore.mtu,
         mixedPort = DataStore.mixedPort,
         localProxyAuth = localProxyAuth,
         localProxyUser = DataStore.localProxyUser,
