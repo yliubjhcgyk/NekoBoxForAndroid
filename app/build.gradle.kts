@@ -102,7 +102,7 @@ val diagReport by tasks.registering {
             val text = f.readText()
             if (text.contains("failures=\"0\"") && text.contains("errors=\"0\"")) return@forEach
             sb.append("FAILED suite ").append(f.name).append('\n')
-            Regex("""<testcase name="([^"]+)"[^>]*>(.*?)</testcase>""", RegexOption.DOT_MATCHES_ALL)
+            Regex("""<testcase name="([^"]+)"[^>]*(?<!/)>(.*?)</testcase>""", RegexOption.DOT_MATCHES_ALL)
                 .findAll(text).forEach { m ->
                     if (m.groupValues[2].contains("<failure") || m.groupValues[2].contains("<error")) {
                         val msg = Regex("""message="([^"]*)"""").find(m.groupValues[2])
