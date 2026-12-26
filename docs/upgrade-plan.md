@@ -351,3 +351,11 @@ v1.7.0 完成了 1.12 → 1.14 的核心大版本升级，随后的 v1.7.1–v1.
 - **真机验证**: 维护者预览包日志健康（崩溃 0、Unknown 0、DNS 失败 0、direct 出现）；分应用/链式/selector/备份恢复补测暂时没问题。
 - **未验证**: selector/备份恢复无单元测试；H2 慢/Google 跳 .cn 入口 IP 轮转假设未定案；16KB 页真机未验。
 - **回滚**: v1.7.16 同签名可降级覆盖。
+
+### v1.7.18（2026-12-26 发布，数据层止血与单测/快照）
+
+- **发布**: PR #44 版本合并自动触发 Release Build，Release id 498500119，tag `v1.7.18` → `0a274af`，versionName 1.7.18 / versionCode 345；独立校验通过（4 ABI APK + SHA256SUMS 齐全且 sha256sum -c 全 OK、arm64 16,531,533 B SHA-256 `d7cab7c6…abc4c`、签名证书 `63f0e8f2…ff7a2a`、libgojni.so LOAD 对齐 0x4000 即 16KB、version-control-info revision 与合并提交一致、仅 arm64-v8a lib）。
+- **内容**: PR #41 数据层止血（移除 destructive migration、升级前快照、失败阻断弹窗导出、云备份方案 A）、PR #42 selector/备份单测 10 例、PR #43 ConfigBuilder 设置快照注入与协议快照 7 例。
+- **真机验证**: 三步预览日志健康（崩溃 0、Unknown 0、DNS 失败 0、direct 分流正常）。
+- **未验证**: 模拟迁移失败弹窗/导出、降级阻断、云备份排除系统侧表现未真机模拟；Parcel/DB 备份路径无单测；H2 慢/Google 跳 .cn 入口 IP 轮转假设未定案；16KB 页真机未验。
+- **回滚**: v1.7.17 同签名可降级覆盖。
