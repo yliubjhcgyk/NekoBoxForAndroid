@@ -91,28 +91,3 @@ dependencies {
     testImplementation("org.json:json:20240303")
 }
 
-// CI diagnostic (temporary): surface unit-test failure details in lint.txt,
-// which the CI failure-comment step greps.
-val diagReport by tasks.registering {
-    doLast {
-        val out = layout.buildDirectory.file("lint.txt").get().asFile
-        val sb = StringBuilder()
-        val resultsDir = layout.buildDirectory.dir("test-results").get().asFile
-        resultsDir.walkTopDown().filter { it.name.endsWith(".xml") }.forEach { f ->
-            val text = f.readText()
-            if (text.contains("failures=\"0\"") && text.contains("errors=\"0\"")) return@forEach
-            sb.append("FAILED suite ").append(f.name).append('\n')
-            Regex("""<testcase name="([^"]+)"[^>]*(?<!/)>(.*?)</testcase>""", RegexOption.DOT_MATCHES_ALL)
-                .findAll(text).forEach { m ->
-                    if (m.groupValues[2].contains("<failure") || m.groupValues[2].contains("<error")) {
-                        val msg = Regex("""message="([^"]*)"""").find(m.groupValues[2])
-                            ?.groupValues?.get(1)?.take(300)
-                        sb.append("FAILED test ").append(m.groupValues[1])
-                            .append(" : ").append(msg).append('\n')
-                    }
-                }
-        }
-        if (sb.isNotEmpty()) out.appendText(sb.toString())
-    }
-}
-tasks.withType<Test>().configureEach { finalizedBy(diagReport) }
