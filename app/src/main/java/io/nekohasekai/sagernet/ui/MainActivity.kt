@@ -31,6 +31,7 @@ import io.nekohasekai.sagernet.aidl.TrafficData
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.database.DatabaseGuard
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyGroup
@@ -62,6 +63,28 @@ class MainActivity : ThemedActivity(),
         super.onCreate(savedInstanceState)
 
         binding = LayoutMainBinding.inflate(layoutInflater)
+        if (DatabaseGuard.failed) {
+            // Migration/downgrade failure: data preserved on disk.
+            // Block here instead of crashing or wiping; offer the
+            // raw snapshot export and downgrade guidance.
+            setContentView(binding.root)
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.database_migration_failed_title)
+                .setMessage(
+                    getString(
+                        R.string.database_migration_failed,
+                        DatabaseGuard.snapshotDir(this).absolutePath,
+                        DatabaseGuard.failure?.message ?: ""
+                    )
+                )
+                .setCancelable(false)
+                .setPositiveButton(R.string.database_export_snapshot) { _, _ ->
+                    exportDatabaseSnapshot()
+                }
+                .setNegativeButton(android.R.string.ok) { _, _ -> finish() }
+                .show()
+            return
+        }
         binding.fab.initProgress(binding.fabProgress)
         if (themeResId !in intArrayOf(
                 R.style.Theme_SagerNet_Black
@@ -431,4 +454,34 @@ class MainActivity : ThemedActivity(),
         return fragment != null && fragment.onKeyDown(keyCode, event)
     }
 
+
+    private fun exportDatabaseSnapshot() {
+        val dir = DatabaseGuard.snapshotDir(this)
+        val files = dir.listFiles()?.filter { it.isFile }.orEmpty()
+        if (files.isEmpty()) {
+            finish()
+            return
+        }
+        val zip = java.io.File(cacheDir, "nekobox-db-snapshot.zip")
+        java.util.zip.ZipOutputStream(zip.outputStream()).use { out ->
+            for (f in files) {
+                out.putNextEntry(java.util.zip.ZipEntry(f.name))
+                f.inputStream().use { it.copyTo(out) }
+                out.closeEntry()
+            }
+        }
+        startActivity(
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).setType("application/zip")
+                    .setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    .putExtra(
+                        Intent.EXTRA_STREAM,
+                        androidx.core.content.FileProvider.getUriForFile(
+                            this, BuildConfig.APPLICATION_ID + ".cache", zip
+                        )
+                    ),
+                getString(R.string.database_export_snapshot)
+            )
+        )
+    }
 }

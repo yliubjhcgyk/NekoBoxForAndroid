@@ -55,10 +55,11 @@ SendLog.kt[SO9T]: F:日志导出打包 | R:code:app/src/main/java/moe/matsuri/nb
 
 ===/<repository>/app/src/main/java/io/nekohasekai/sagernet/database/===
 DataStore.kt[PC9M]: F:全局设置与运行状态单例 | R:code:app/src/main/java/io/nekohasekai/sagernet/database/preference/PublicDatabase.kt | A:configurationStore | S:bypassLanInCore默认true;存量已落库设置不被新默认覆盖,改默认须同时给存量手动动作
+DatabaseGuard.kt[PD8T]: F:数据库打开守卫,版本快照与迁移失败阻断 | R:code:app/src/main/java/io/nekohasekai/sagernet/database/SagerDatabase.kt,code:app/src/main/java/io/nekohasekai/sagernet/ui/MainActivity.kt | A:snapshotFiles,check | S:须在DataStore/core初始化前运行;失败保留原始文件并给导出与降级路径,绝不删库重试
 ProxyEntity.kt[PD8L]: F:节点实体Kryo BLOB存储 | R:code:app/src/main/java/io/nekohasekai/sagernet/database/SagerDatabase.kt | A:Kryo序列化 | S:bean类与反序列化器是存量数据兼容层,砍功能也不可删,TYPE码不可复用;isUnsupportedPlugin标记Trojan-Go/Naive/Mieru/Neko与HY1非UDP,displayType带unsupported后缀,编辑/连接/导出配置明确报错,通用链接导出保留
 ProxyGroup.kt[PD7S]: F:节点组与订阅元数据实体 | R:code:app/src/main/java/io/nekohasekai/sagernet/bg/SubscriptionUpdater.kt | A:Room实体 | S:订阅流量与到期信息展示依赖此实体字段,解析改动须同步
 RuleEntity.kt[PC8S]: F:路由规则实体 | R:code:app/src/main/java/io/nekohasekai/sagernet/ui/RouteFragment.kt | A:Room实体 | S:geosite:cn/geoip:cn默认bypass启用状态存于此,存量用户选择不可被覆盖
-SagerDatabase.kt[PD8T]: F:Room数据库定义 | R:code:app/src/main/java/io/nekohasekai/sagernet/database/ProxyEntity.kt | A:Room,fallbackToDestructiveMigration | S:destructive migration失败会静默清库,改之须给导出路径与降级说明
+SagerDatabase.kt[PD8T]: F:Room数据库定义(节点/组/规则) | R:code:app/src/main/java/io/nekohasekai/sagernet/database/DatabaseGuard.kt | A:Room,AutoMigration | S:禁止fallbackToDestructiveMigration静默清库;迁移失败由DatabaseGuard阻断并保留数据,改schema须给AutoMigration
 
 ===/<repository>/app/src/main/java/moe/matsuri/nb4a/net/===
 LocalResolverImpl.kt[IN8S]: F:本地DNS解析器单例 | R:code:libcore/nb4a.go | A:LocalDNSTransport | S:单例只在initCore传一次并pin,NewSingBoxInstance复用Go侧已存proxy,禁止每实例重传新建proxy靠GC配平
@@ -127,3 +128,6 @@ SOCKSFmt.kt[IN6T]: F:socks4/4a/5:// 链接解析(含 v2rayN base64 账密兼容)
 ===/<repository>/app/src/main/java/io/nekohasekai/sagernet/fmt/http/===
 HttpBean.java[DN6T]: F:sing-box 原生 HTTP(S) 代理节点模型,继承 StandardV2RayBean 仅新增 username/password,Kryo v0 | R:code:app/src/main/java/io/nekohasekai/sagernet/fmt/v2ray/StandardV2RayBean.java,code:app/src/main/java/io/nekohasekai/sagernet/fmt/http/HttpFmt.kt | A:username,password,initializeDefaultValues,clone,CREATOR | S:TYPE_HTTP=1 不可复用;继承字段经 super 落盘但出站只用 TLS 部分,改 StandardV2RayBean 序列化连带打坏存量 HTTP 节点须回归;账密明文落库脱敏
 HttpFmt.kt[IN6T]: F:http(s):// 代理链接解析(路径非 / 拒绝、scheme 定 TLS、sni 参数)与导出,出站构建在 V2RayFmt 的 StandardV2Ray 分支 | R:code:app/src/main/java/io/nekohasekai/sagernet/fmt/http/HttpBean.java,code:app/src/main/java/io/nekohasekai/sagernet/fmt/v2ray/V2RayFmt.kt,code:app/src/main/java/io/nekohasekai/sagernet/group/GroupUpdater.kt | A:parseHttp,toUri | S:保真缺口:URI 只带账密/sni/TLS 开关,继承的传输/allowInsecure 等字段导出丢失;toUri 端口不在 1..65535 时静默省略(回落 scheme 默认端口);GroupUpdater 地址重写时为 TLS 节点补 sni=原域名,解析侧勿预填 sni 破坏该逻辑
+
+===/<repository>/app/src/main/java/io/nekohasekai/sagernet/database/preference/===
+PublicDatabase.kt[PD7T]: F:设置键值Room数据库configuration.db | R:code:app/src/main/java/io/nekohasekai/sagernet/database/DatabaseGuard.kt,code:app/src/main/java/io/nekohasekai/sagernet/database/DataStore.kt | A:KeyValuePair | S:禁止destructive migration;含本地代理密码等设置,云备份处理待定案
