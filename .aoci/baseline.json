@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-12-25T07:18:50Z",
-  "updated_at": "2026-12-25T16:41:36Z",
+  "updated_at": "2026-12-26T08:45:48Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -95,9 +95,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "00a361ef8eef38842e7d588b8e633a758a1a0997f2bd22b68beeedbd83f14c2e",
-      "size": 39098,
-      "normalized_sha256": "00a361ef8eef38842e7d588b8e633a758a1a0997f2bd22b68beeedbd83f14c2e"
+      "sha256": "b7f3ba1c6645494c40136db544e449b21844a2ee459ae23c2d2b9bc82a4e22fe",
+      "size": 39914,
+      "normalized_sha256": "b7f3ba1c6645494c40136db544e449b21844a2ee459ae23c2d2b9bc82a4e22fe"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -397,6 +397,12 @@
       "size": 13874,
       "normalized_sha256": "fbc6a59bed056974b0966638ad3fc3a71323e0ab7f853637d34761f215a48c5a"
     },
+    "app/src/main/java/io/nekohasekai/sagernet/database/DatabaseGuard.kt": {
+      "role": "index",
+      "sha256": "157159b18830fc42366c2f188fa4d3c1a17ba1b59a6cfc71ebbd08c0dd845890",
+      "size": 2630,
+      "normalized_sha256": "157159b18830fc42366c2f188fa4d3c1a17ba1b59a6cfc71ebbd08c0dd845890"
+    },
     "app/src/main/java/io/nekohasekai/sagernet/database/GroupManager.kt": {
       "role": "index",
       "sha256": "398ab5934efcd503e755145b40e8856a2297e46a819bbbc7749918b3d2c97ea2",
@@ -435,9 +441,9 @@
     },
     "app/src/main/java/io/nekohasekai/sagernet/database/SagerDatabase.kt": {
       "role": "index",
-      "sha256": "95abc769b9327d68591a65c4e76fab8926536460daa32b9ad8e5e240d453dbc6",
-      "size": 1945,
-      "normalized_sha256": "95abc769b9327d68591a65c4e76fab8926536460daa32b9ad8e5e240d453dbc6"
+      "sha256": "436a195ae922fe4e6b3946bd3d63640a77f5b8e5700306294d0ba5db16926920",
+      "size": 1895,
+      "normalized_sha256": "436a195ae922fe4e6b3946bd3d63640a77f5b8e5700306294d0ba5db16926920"
     },
     "app/src/main/java/io/nekohasekai/sagernet/database/StringCollectionConverter.kt": {
       "role": "index",
@@ -471,9 +477,9 @@
     },
     "app/src/main/java/io/nekohasekai/sagernet/database/preference/PublicDatabase.kt": {
       "role": "index",
-      "sha256": "f3e8a2476d52a931a544451729f718429c1d7cd01db4fe851ebb9c66a6eff73e",
-      "size": 1133,
-      "normalized_sha256": "f3e8a2476d52a931a544451729f718429c1d7cd01db4fe851ebb9c66a6eff73e"
+      "sha256": "5ecfbd5c90f92c9c5c53f4a9b1af1ee4bc67f1fcbc56ecad6ee1f49a6ff0db2d",
+      "size": 1083,
+      "normalized_sha256": "5ecfbd5c90f92c9c5c53f4a9b1af1ee4bc67f1fcbc56ecad6ee1f49a6ff0db2d"
     },
     "app/src/main/java/io/nekohasekai/sagernet/database/preference/RoomPreferenceDataStore.kt": {
       "role": "index",
