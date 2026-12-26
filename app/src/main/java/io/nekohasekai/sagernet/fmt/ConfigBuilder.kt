@@ -56,8 +56,44 @@ class ConfigBuildResult(
     val selectorGroupId: Long,
 )
 
+private fun currentConfigBuildSettings(forTest: Boolean): ConfigBuildSettings {
+    val localProxyAuth = DataStore.localProxyAuth
+    return ConfigBuildSettings(
+        isVpn = DataStore.serviceMode == Key.MODE_VPN,
+        allowAccess = DataStore.allowAccess,
+        remoteDns = DataStore.remoteDns,
+        directDns = DataStore.directDns,
+        enableDnsRouting = DataStore.enableDnsRouting,
+        enableFakeDns = DataStore.enableFakeDns,
+        trafficSniffing = DataStore.trafficSniffing,
+        ipv6Mode = DataStore.ipv6Mode,
+        logLevel = DataStore.logLevel,
+        tunImplementation = DataStore.tunImplementation,
+        mtu = DataStore.mtu,
+        mixedPort = DataStore.mixedPort,
+        localProxyAuth = localProxyAuth,
+        localProxyUser = DataStore.localProxyUser,
+        // Preserve the old side-effect boundary: test configs never
+        // materialize the local proxy password.
+        localProxyPassword = if (!forTest && localProxyAuth) {
+            DataStore.ensureLocalProxyPassword()
+        } else {
+            ""
+        },
+        bypassLanInCore = DataStore.bypassLanInCore,
+        resolveDestination = DataStore.resolveDestination,
+        globalCustomConfig = DataStore.globalCustomConfig,
+        remoteDomainStrategy = SingBoxOptionsUtil.domainStrategy("dns-remote"),
+        directDomainStrategy = SingBoxOptionsUtil.domainStrategy("dns-direct"),
+        serverDomainStrategy = SingBoxOptionsUtil.domainStrategy("server"),
+    )
+}
+
 fun buildConfig(
-    proxy: ProxyEntity, forTest: Boolean = false, forExport: Boolean = false
+    proxy: ProxyEntity,
+    forTest: Boolean = false,
+    forExport: Boolean = false,
+    injectedSettings: ConfigBuildSettings? = null,
 ): ConfigBuildResult {
 
     if (proxy.type == TYPE_CONFIG) {
@@ -73,6 +109,7 @@ fun buildConfig(
         }
     }
 
+    val settings = injectedSettings ?: currentConfigBuildSettings(forTest)
     val trafficMap = HashMap<String, List<ProxyEntity>>()
     val tagMap = HashMap<Long, String>()
     val globalOutbounds = HashMap<Long, String>()
@@ -121,54 +158,22 @@ fun buildConfig(
     val userDNSRuleList = mutableListOf<DNSRule_DefaultOptions>()
     val domainListDNSDirectForce = mutableListOf<String>()
     val bypassDNSBeans = hashSetOf<AbstractBean>()
-    val isVPN = DataStore.serviceMode == Key.MODE_VPN
-    val bind = if (!forTest && DataStore.allowAccess) "0.0.0.0" else LOCALHOST
-    val remoteDns = DataStore.remoteDns.split("\n")
-        .mapNotNull { dns -> dns.trim().takeIf { it.isNotBlank() && !it.startsWith("#") } }
-    val directDNS = DataStore.directDns.split("\n")
-        .mapNotNull { dns -> dns.trim().takeIf { it.isNotBlank() && !it.startsWith("#") } }
-    val enableDnsRouting = DataStore.enableDnsRouting
-    val useFakeDns = DataStore.enableFakeDns && !forTest
-    val needSniff = DataStore.trafficSniffing > 0
-    val ipv6Mode = if (forTest) IPv6Mode.ENABLE else DataStore.ipv6Mode
-
-    fun genDomainStrategy(noAsIs: Boolean): String {
-        return when {
-            !noAsIs -> ""
-            ipv6Mode == IPv6Mode.DISABLE -> "ipv4_only"
-            ipv6Mode == IPv6Mode.PREFER -> "prefer_ipv6"
-            ipv6Mode == IPv6Mode.ONLY -> "ipv6_only"
-            else -> "prefer_ipv4"
-        }
-    }
+    val isVPN = settings.isVpn
+    val bind = if (!forTest && settings.allowAccess) "0.0.0.0" else LOCALHOST
+    val remoteDns = parseDnsList(settings.remoteDns)
+    val directDNS = parseDnsList(settings.directDns)
+    val enableDnsRouting = settings.enableDnsRouting
+    val useFakeDns = settings.enableFakeDns && !forTest
+    val needSniff = settings.trafficSniffing > 0
+    val ipv6Mode = if (forTest) IPv6Mode.ENABLE else settings.ipv6Mode
 
     return MyOptions().apply {
         log = LogOptions().apply {
-            level = when (DataStore.logLevel) {
-                0 -> "panic"
-                1 -> "warn"
-                2 -> "info"
-                3 -> "debug"
-                4 -> "trace"
-                else -> "info"
-            }
+            level = configLogLevel(settings.logLevel)
         }
 
-        fun autoDnsDomainStrategy(s: String): String? {
-            if (s.isNotEmpty()) {
-                return s
-            }
-            return when (ipv6Mode) {
-                IPv6Mode.DISABLE -> "ipv4_only"
-                IPv6Mode.ENABLE -> "prefer_ipv4"
-                IPv6Mode.PREFER -> "prefer_ipv6"
-                IPv6Mode.ONLY -> "ipv6_only"
-                else -> null
-            }
-        }
-
-        val remoteDnsStrategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy("dns-remote")) ?: ""
-        val directDnsStrategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy("dns-direct")) ?: ""
+        val remoteDnsStrategy = autoDnsDomainStrategy(settings.remoteDomainStrategy, ipv6Mode)
+        val directDnsStrategy = autoDnsDomainStrategy(settings.directDomainStrategy, ipv6Mode)
         fun domainResolver(server: String, strategy: String = "") = DomainResolveOptions().apply {
             this.server = server
             if (strategy.isNotEmpty()) this.strategy = strategy
@@ -186,24 +191,24 @@ fun buildConfig(
             if (isVPN) inbounds.add(Inbound_TunOptions().apply {
                 type = "tun"
                 tag = "tun-in"
-                stack = when (DataStore.tunImplementation) {
+                stack = when (settings.tunImplementation) {
                     TunImplementation.GVISOR -> "gvisor"
                     TunImplementation.SYSTEM -> "system"
                     else -> "mixed"
                 }
                 endpoint_independent_nat = true
-                mtu = DataStore.mtu
+                mtu = settings.mtu
                 address = buildTunAddresses(ipv6Mode)
             })
             inbounds.add(Inbound_MixedOptions().apply {
                 type = "mixed"
                 tag = TAG_MIXED
                 listen = bind
-                listen_port = DataStore.mixedPort
+                listen_port = settings.mixedPort
                 users = buildMixedInboundUsers(
-                    DataStore.localProxyAuth,
-                    DataStore.localProxyUser,
-                    if (DataStore.localProxyAuth) DataStore.ensureLocalProxyPassword() else "",
+                    settings.localProxyAuth,
+                    settings.localProxyUser,
+                    settings.localProxyPassword,
                 )
             })
         }
@@ -247,7 +252,7 @@ fun buildConfig(
             val chainTag = "c-$chainId"
             var muxApplied = false
 
-            val defaultServerDomainStrategy = SingBoxOptionsUtil.domainStrategy("server")
+            val defaultServerDomainStrategy = settings.serverDomainStrategy
 
             profileList.forEachIndexed { index, proxyEntity ->
                 val bean = proxyEntity.requireBean()
@@ -608,7 +613,7 @@ fun buildConfig(
                 port = listOf(53)
                 action = "hijack-dns"
             })
-            if (DataStore.bypassLanInCore) {
+            if (settings.bypassLanInCore) {
                 route.rules.add(Rule_DefaultOptions().apply {
                     outbound = TAG_BYPASS
                     ip_is_private = true
@@ -649,7 +654,7 @@ fun buildConfig(
             }
             // Legacy inbound sniff/resolve fields were removed in sing-box 1.13.
             // Apply the same actions at the top of the route rule list instead.
-            val inboundResolveStrategy = genDomainStrategy(DataStore.resolveDestination)
+            val inboundResolveStrategy = resolveInboundStrategy(settings.resolveDestination, ipv6Mode)
             route.rules.addAll(
                 0,
                 buildInboundActionRules(
@@ -660,7 +665,7 @@ fun buildConfig(
             )
         }
 
-        if (!forTest) _hack_custom_config = DataStore.globalCustomConfig
+        if (!forTest) _hack_custom_config = settings.globalCustomConfig
     }.let {
         val configMap = it.asMap()
         Util.mergeJSON(configMap, proxy.requireBean().customConfigJson)
