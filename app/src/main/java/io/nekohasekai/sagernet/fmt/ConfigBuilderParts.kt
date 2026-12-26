@@ -10,6 +10,67 @@ import moe.matsuri.nb4a.SingBoxOptions.User
 // Pure pieces of buildConfig(). They live here so the sing-box 1.14
 // configuration migration can be pinned by plain JVM unit tests.
 
+// Explicit snapshot of every global setting buildConfig() reads. The
+// production entry point captures DataStore once; tests inject a value
+// instead of depending on Android preferences. Keeping the snapshot in
+// this file preserves the no-DataStore rule below.
+internal data class ConfigBuildSettings(
+    val isVpn: Boolean,
+    val allowAccess: Boolean,
+    val remoteDns: String,
+    val directDns: String,
+    val enableDnsRouting: Boolean,
+    val enableFakeDns: Boolean,
+    val trafficSniffing: Int,
+    val ipv6Mode: Int,
+    val logLevel: Int,
+    val tunImplementation: Int,
+    val mtu: Int,
+    val mixedPort: Int,
+    val localProxyAuth: Boolean,
+    val localProxyUser: String,
+    val localProxyPassword: String,
+    val bypassLanInCore: Boolean,
+    val resolveDestination: Boolean,
+    val globalCustomConfig: String,
+    val remoteDomainStrategy: String,
+    val directDomainStrategy: String,
+    val serverDomainStrategy: String,
+)
+
+internal fun parseDnsList(raw: String): List<String> = raw.split("\n")
+    .mapNotNull { dns -> dns.trim().takeIf { it.isNotBlank() && !it.startsWith("#") } }
+
+internal fun configLogLevel(level: Int): String = when (level) {
+    0 -> "panic"
+    1 -> "warn"
+    2 -> "info"
+    3 -> "debug"
+    4 -> "trace"
+    else -> "info"
+}
+
+internal fun autoDnsDomainStrategy(configured: String, ipv6Mode: Int): String {
+    if (configured.isNotEmpty()) return configured
+    return when (ipv6Mode) {
+        IPv6Mode.DISABLE -> "ipv4_only"
+        IPv6Mode.ENABLE -> "prefer_ipv4"
+        IPv6Mode.PREFER -> "prefer_ipv6"
+        IPv6Mode.ONLY -> "ipv6_only"
+        else -> ""
+    }
+}
+
+internal fun inboundResolveStrategy(resolveDestination: Boolean, ipv6Mode: Int): String {
+    return when {
+        !resolveDestination -> ""
+        ipv6Mode == IPv6Mode.DISABLE -> "ipv4_only"
+        ipv6Mode == IPv6Mode.PREFER -> "prefer_ipv6"
+        ipv6Mode == IPv6Mode.ONLY -> "ipv6_only"
+        else -> "prefer_ipv4"
+    }
+}
+
 internal fun buildDnsServerOptions(
     address: String,
     tag: String,
