@@ -76,7 +76,7 @@ fun buildConfig(
     val trafficMap = HashMap<String, List<ProxyEntity>>()
     val tagMap = HashMap<Long, String>()
     val globalOutbounds = HashMap<Long, String>()
-    val selectorNames = ArrayList<String>()
+    val selectorNames = SelectorNameAllocator()
     val group = SagerDatabase.groupDao.getById(proxy.groupId)
 
     fun ProxyEntity.resolveChainInternal(): MutableList<ProxyEntity> {
@@ -92,17 +92,6 @@ fun buildConfig(
             return beanList.asReversed()
         }
         return mutableListOf(this)
-    }
-
-    fun selectorName(name_: String): String {
-        var name = name_
-        var count = 0
-        while (selectorNames.contains(name)) {
-            count++
-            name = "$name_-$count"
-        }
-        selectorNames.add(name)
-        return name
     }
 
     fun ProxyEntity.resolveChain(): MutableList<ProxyEntity> {
@@ -286,7 +275,7 @@ fun buildConfig(
 
                 // selector human readable name
                 if (buildSelector && index == 0) {
-                    tagOut = selectorName(bean.displayName())
+                    tagOut = selectorNames.allocate(bean.displayName())
                 }
 
 
@@ -402,16 +391,11 @@ fun buildConfig(
                     // One stored plugin profile must not break connecting
                     // through the rest of a selector group; the selected
                     // profile itself still fails loudly.
-                    if (it.id == proxy.id) throw e
+                    if (!shouldSkipUnsupportedSelectorProfile(it.id, proxy.id)) throw e
                     Logs.w("Skipping unsupported profile in selector: ${e.message}")
                 }
             }
-            outbounds.add(0, Outbound_SelectorOptions().apply {
-                type = "selector"
-                tag = TAG_PROXY
-                default_ = tagMap[proxy.id]
-                outbounds = tagMap.values.toList()
-            })
+            outbounds.add(0, buildSelectorOutbound(TAG_PROXY, tagMap, proxy.id))
         } else {
             buildChain(0, proxy)
         }

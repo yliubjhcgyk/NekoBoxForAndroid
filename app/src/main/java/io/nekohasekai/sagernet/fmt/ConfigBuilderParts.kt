@@ -70,3 +70,43 @@ internal fun buildTunAddresses(ipv6Mode: Int): List<String> {
     }
     return tunAddress
 }
+
+// Selector group pieces. Tag allocation, the skip-vs-fail decision for
+// unsupported (stored plugin) profiles and the selector outbound itself
+// are pure so they can be pinned without a database or Android runtime.
+
+internal class SelectorNameAllocator {
+    private val used = ArrayList<String>()
+
+    fun allocate(name_: String): String {
+        var name = name_
+        var count = 0
+        while (used.contains(name)) {
+            count++
+            name = "$name_-$count"
+        }
+        used.add(name)
+        return name
+    }
+}
+
+// A stored plugin profile inside a selector group is skipped so the rest
+// of the group still connects; the selected profile itself must fail
+// loudly instead of silently rerouting to another node.
+internal fun shouldSkipUnsupportedSelectorProfile(
+    profileId: Long,
+    selectedId: Long,
+): Boolean = profileId != selectedId
+
+internal fun buildSelectorOutbound(
+    tag: String,
+    tagMap: Map<Long, String>,
+    selectedId: Long,
+): moe.matsuri.nb4a.SingBoxOptions.Outbound_SelectorOptions {
+    return moe.matsuri.nb4a.SingBoxOptions.Outbound_SelectorOptions().apply {
+        type = "selector"
+        this.tag = tag
+        default_ = tagMap[selectedId]
+        outbounds = tagMap.values.toList()
+    }
+}
