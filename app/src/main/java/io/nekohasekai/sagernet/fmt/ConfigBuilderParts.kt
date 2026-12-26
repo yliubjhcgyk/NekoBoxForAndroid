@@ -14,7 +14,7 @@ import moe.matsuri.nb4a.SingBoxOptions.User
 // production entry point captures DataStore once; tests inject a value
 // instead of depending on Android preferences. Keeping the snapshot in
 // this file preserves the no-DataStore rule below.
-internal data class ConfigBuildSettings(
+data class ConfigBuildSettings(
     val isVpn: Boolean,
     val allowAccess: Boolean,
     val remoteDns: String,
