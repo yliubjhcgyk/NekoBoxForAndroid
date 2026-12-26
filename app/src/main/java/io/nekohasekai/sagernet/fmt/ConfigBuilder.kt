@@ -654,7 +654,7 @@ fun buildConfig(
             }
             // Legacy inbound sniff/resolve fields were removed in sing-box 1.13.
             // Apply the same actions at the top of the route rule list instead.
-            val inboundResolveStrategy = inboundResolveStrategy(settings.resolveDestination, ipv6Mode)
+            val inboundResolveStrategy = resolveInboundStrategy(settings.resolveDestination, ipv6Mode)
             route.rules.addAll(
                 0,
                 buildInboundActionRules(

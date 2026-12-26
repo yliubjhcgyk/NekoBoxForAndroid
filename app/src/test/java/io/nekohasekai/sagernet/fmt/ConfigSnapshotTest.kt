@@ -64,9 +64,9 @@ class ConfigSnapshotTest {
         )
         assertEquals(
             "prefer_ipv6",
-            inboundResolveStrategy(settings.resolveDestination, settings.ipv6Mode),
+            resolveInboundStrategy(settings.resolveDestination, settings.ipv6Mode),
         )
-        assertEquals("", inboundResolveStrategy(false, settings.ipv6Mode))
+        assertEquals("", resolveInboundStrategy(false, settings.ipv6Mode))
     }
 
     @Test

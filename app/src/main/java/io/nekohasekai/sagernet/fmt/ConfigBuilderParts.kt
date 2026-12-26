@@ -61,7 +61,7 @@ internal fun autoDnsDomainStrategy(configured: String, ipv6Mode: Int): String {
     }
 }
 
-internal fun inboundResolveStrategy(resolveDestination: Boolean, ipv6Mode: Int): String {
+internal fun resolveInboundStrategy(resolveDestination: Boolean, ipv6Mode: Int): String {
     return when {
         !resolveDestination -> ""
         ipv6Mode == IPv6Mode.DISABLE -> "ipv4_only"
