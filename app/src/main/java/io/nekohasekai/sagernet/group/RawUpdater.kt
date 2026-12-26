@@ -286,7 +286,7 @@ object RawUpdater : GroupUpdater() {
         if (clashProxiesKey.containsMatchIn(text)) {
             // clash & meta
             parseClashYaml(text)?.let { result ->
-                if (result.proxies.isNotEmpty() || result.failure != null) return result
+                if (result.proxies.isNotEmpty() || result.skipped.isNotEmpty() || result.failure != null) return result
             }
         } else if (text.contains("[Interface]")) {
             // wireguard
@@ -307,7 +307,7 @@ object RawUpdater : GroupUpdater() {
             sawJson = json is JSONObject || json is JSONArray
             if (sawJson) {
                 val result = parseJSONDetailed(json)
-                if (result.proxies.isNotEmpty() || result.failure != null) return result
+                if (result.proxies.isNotEmpty() || result.skipped.isNotEmpty() || result.failure != null) return result
             }
         } catch (ignored: Exception) {
         }
