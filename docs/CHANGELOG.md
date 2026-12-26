@@ -24,3 +24,12 @@
 geosite:cn/geoip:cn 默认启用、核心内绕过局域网默认开启），并补全日志
 脱敏覆盖。存量安装的已保存设置不会被新默认值覆盖：如分流未生效，
 请手动开启「核心内绕过局域网」并在路由页启用 geosite:cn 与 geoip:cn。
+
+## v1.7.17（2026-12-26）
+
+小而精收敛：移除外部插件系统（trojan-go、naive、mieru、Hysteria1
+非 UDP 不再支持，存量节点可读并标记不支持，导入跳过计数；Hysteria1
+UDP/Hysteria2 不受影响）与 Clash API/yacd（9090 控制面与面板移除，
+旧设置值无主数据无需清理）。保留 Clash YAML 订阅、常用协议、分流、
+DNS、测速、日志脱敏与本地代理认证默认开。修复订阅 skipped-only
+结果被丢弃。真机补测分应用/链式/selector/备份恢复暂时没问题。

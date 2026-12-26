@@ -343,3 +343,11 @@ v1.7.0 完成了 1.12 → 1.14 的核心大版本升级，随后的 v1.7.1–v1.
 - **真机验证**: 维护者 Xiaomi 13（Android 16）预览包验证：能连、速度可用，日志 Unknown reference 0、direct 出站 99、cn bypass 命中、i/o timeout 0。
 - **未验证**: 反复开关/双向切网/订阅更新/多次冷启未全套；Seq 条目丢失来源未定案（抛出层保留属吸收未知）；16KB 页真机未验；存量设置不自动覆盖，需手动开核心内绕过局域网并启用 cn 规则。
 - **回滚**: v1.7.15 同签名可降级覆盖（但含崩溃循环与静默全局代理，不建议）。
+
+### v1.7.17（2026-12-26 发布，砍插件与 Clash API/yacd）
+
+- **发布**: PR #39 版本合并自动触发 Release Build，Release id 498188691，tag `v1.7.17` → `88893cd`，versionName 1.7.17 / versionCode 340；独立校验通过（4 ABI APK + SHA256SUMS 齐全、arm64 16,524,698 B SHA-256 `8e3e9442…986e0` 与 SHA256SUMS 一致、签名证书 `63f0e8f2…ff7a2a`、libgojni.so LOAD 对齐 0x4000 即 16KB、version-control-info revision 与合并提交一致）。
+- **内容**: PR #35 localTransport 去重传、PR #37 砍外部插件（bean/Kryo 只读保留）、PR #38 砍 Clash API/yacd 并修复订阅 skipped-only 结果丢弃；aoci 索引 PR #34/#36。
+- **真机验证**: 维护者预览包日志健康（崩溃 0、Unknown 0、DNS 失败 0、direct 出现）；分应用/链式/selector/备份恢复补测暂时没问题。
+- **未验证**: selector/备份恢复无单元测试；H2 慢/Google 跳 .cn 入口 IP 轮转假设未定案；16KB 页真机未验。
+- **回滚**: v1.7.16 同签名可降级覆盖。
