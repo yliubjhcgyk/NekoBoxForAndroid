@@ -98,6 +98,12 @@ natively in the sing-box core. See [the plugins section](docs/README.md#plugins)
 
 Only resolving outbound, i.e. nodes, is supported. Information such as diversion rules are ignored.
 
+## 备份与换机 / Backup and device transfer
+
+节点凭证不进云备份：`sager_net.db` 与 `configuration.db`（含节点凭证与本地代理密码）已从 Google 云备份中移除，云恢复后不会恢复节点与设置，请用应用内备份（工具页 → 备份导出/导入）。Android 12 及以上换机直传仍会带上节点与设置；Android 12 以下直传与云备份共用规则，同样不带，请用应用内备份。
+
+Profile credentials never go to cloud backup: `sager_net.db` and `configuration.db` (node credentials and the local proxy password) are excluded from Google cloud backup, so a cloud restore does not bring back profiles or settings; use the in-app backup export/import (Tools → Backup). Device-to-device transfer on Android 12+ still carries profiles and settings; below Android 12 transfer shares the cloud rules and carries neither, so use the in-app backup there too.
+
 ## AI 维护与合规 / AI maintenance and compliance
 
 - **维护主体**：自 2026-12-19 起，本仓库日常维护全部由 AI 维护代理在仓库所有者授权下承担（2026-12-19 至 2026-12-21 为 DeepSeek Harness 代理；自 2026-12-21 起为 Muse）。接管后的代码、测试、CI、依赖、文档和发布准备均由 AI 生成并提交。
