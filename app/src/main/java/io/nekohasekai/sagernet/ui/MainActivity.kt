@@ -61,6 +61,7 @@ class MainActivity : ThemedActivity(),
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        throw RuntimeException("smoke self-test: deliberate startup crash, do not merge")
 
         binding = LayoutMainBinding.inflate(layoutInflater)
         if (DatabaseGuard.failed) {
