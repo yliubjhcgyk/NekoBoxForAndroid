@@ -17,7 +17,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.io.File
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 
 /**
  * Real Room migration tests via MigrationTestHelper: create a database at
@@ -38,12 +38,16 @@ class RoomMigrationTest {
     val helper = MigrationTestHelper(
         InstrumentationRegistry.getInstrumentation(),
         SagerDatabase::class.java,
+        emptyList(),
+        FrameworkSQLiteOpenHelperFactory(),
     )
 
     @get:Rule
     val publicHelper = MigrationTestHelper(
         InstrumentationRegistry.getInstrumentation(),
         PublicDatabase::class.java,
+        emptyList(),
+        FrameworkSQLiteOpenHelperFactory(),
     )
 
     private fun seedSager(db: SupportSQLiteDatabase, version: Int) {
