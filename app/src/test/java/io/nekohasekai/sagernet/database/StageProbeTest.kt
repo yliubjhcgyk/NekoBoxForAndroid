@@ -207,3 +207,62 @@ class StageOpenOldProbesTest {
         try { assertEquals(6, db.openHelper.writableDatabase.version) } finally { db.close() }
     }
 }
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
+class StageIdentityProbesTest {
+    private val context get() = RuntimeEnvironment.getApplication()
+
+    private fun createVariant(name: String, setupMode: Int): File {
+        val rel = "schemas/io.nekohasekai.sagernet.database.SagerDatabase/6.json"
+        var dir: File? = File(".").absoluteFile
+        var schemaFile: File? = null
+        while (dir != null && schemaFile == null) {
+            for (c in listOf(File(dir, rel), File(dir, "app/$rel"))) if (c.isFile) schemaFile = c
+            dir = dir.parentFile
+        }
+        val schema = JSONObject(schemaFile!!.readText()).getJSONObject("database")
+        val file = File(context.filesDir, name)
+        file.delete()
+        val db = SQLiteDatabase.openOrCreateDatabase(file, null)
+        val entities = schema.getJSONArray("entities")
+        for (i in 0 until entities.length()) {
+            val e = entities.getJSONObject(i)
+            val table = e.getString("tableName")
+            db.execSQL(e.getString("createSql").replace("\${TABLE_NAME}", table))
+            val indices = e.optJSONArray("indices")
+            if (indices != null) for (j in 0 until indices.length()) {
+                db.execSQL(indices.getJSONObject(j).getString("createSql").replace("\${TABLE_NAME}", table))
+            }
+        }
+        if (setupMode != 0) {
+            val setup = schema.getJSONArray("setupQueries")
+            for (i in 0 until setup.length()) db.execSQL(setup.getString(i))
+        }
+        if (setupMode == 2) db.execSQL("DELETE FROM room_master_table")
+        if (setupMode == 3) db.execSQL("DROP TABLE IF EXISTS room_master_table")
+        db.version = 6
+        db.close()
+        return file
+    }
+
+    private fun openRoom(file: File): SagerDatabase =
+        Room.databaseBuilder(context, SagerDatabase::class.java, file.absolutePath)
+            .addMigrations(SagerDatabase.MIGRATION_1_2, SagerDatabase.MIGRATION_2_3)
+            .allowMainThreadQueries().build()
+
+    @Test fun probeOpenV6NoSetupQueries() {
+        val db = openRoom(createVariant("probe-id0.db", 0))
+        try { assertEquals(6, db.openHelper.writableDatabase.version) } finally { db.close() }
+    }
+
+    @Test fun probeOpenV6DeleteMasterRow() {
+        val db = openRoom(createVariant("probe-id2.db", 2))
+        try { assertEquals(6, db.openHelper.writableDatabase.version) } finally { db.close() }
+    }
+
+    @Test fun probeOpenV6DropMasterTable() {
+        val db = openRoom(createVariant("probe-id3.db", 3))
+        try { assertEquals(6, db.openHelper.writableDatabase.version) } finally { db.close() }
+    }
+}
