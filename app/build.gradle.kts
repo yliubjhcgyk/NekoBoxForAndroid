@@ -39,12 +39,6 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
-    sourceSets {
-        // Exported Room schemas as test assets for MigrationTestHelper.
-        getByName("test") {
-            assets.srcDirs("schemas")
-        }
-    }
 }
 
 dependencies {
