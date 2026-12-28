@@ -44,9 +44,15 @@ class RoomMigrationTest {
     private fun schema(dbClass: String, version: Int): JSONObject {
         // Schema JSON copies live in src/test/resources (Robolectric changes
         // the working directory, so filesystem paths to app/schemas break).
-        val stream = javaClass.classLoader
-            ?.getResourceAsStream("$dbClass/$version.json")
-            ?: error("schema resource not found: $dbClass/$version.json")
+        val path = "$dbClass/$version.json"
+        // Robolectric's sandbox classloader may not see test resources;
+        // try every loader that could own the unit-test classpath.
+        val stream = Thread.currentThread().contextClassLoader
+            ?.getResourceAsStream(path)
+            ?: ClassLoader.getSystemResourceAsStream(path)
+            ?: javaClass.classLoader?.getResourceAsStream(path)
+            ?: javaClass.getResourceAsStream("/$path")
+            ?: error("schema resource not found: $path")
         return JSONObject(stream.bufferedReader().readText())
             .getJSONObject("database")
     }
@@ -268,3 +274,4 @@ class RoomMigrationTest {
     }
 
 }
+
