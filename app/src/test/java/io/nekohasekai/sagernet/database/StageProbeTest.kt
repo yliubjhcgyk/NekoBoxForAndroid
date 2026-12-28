@@ -321,4 +321,17 @@ class StageExceptionKeywordProbesTest {
     @Test fun probeExExpectedFound() { assertTrue(openOldV6Error().contains("Expected", true)) }
     @Test fun probeExIllegalState() { assertTrue(openOldV6Error().contains("IllegalStateException")) }
     @Test fun probeExSqliteException() { assertTrue(openOldV6Error().contains("SQLiteException")) }
+
+    @Test fun probeExNoError() { assertTrue(openOldV6Error().contains("NO-ERROR")) }
+    @Test fun probeExAssertion() { assertTrue(openOldV6Error().contains("AssertionError")) }
+    @Test fun probeExNpe() { assertTrue(openOldV6Error().contains("NullPointerException")) }
+    @Test fun probeExUnsatisfiedLink() { assertTrue(openOldV6Error().contains("UnsatisfiedLinkError")) }
+    @Test fun probeExNoClassDef() { assertTrue(openOldV6Error().contains("NoClassDefFoundError")) }
+    @Test fun probeExClassNotFound() { assertTrue(openOldV6Error().contains("ClassNotFoundException")) }
+    @Test fun probeExRuntime() { assertTrue(openOldV6Error().contains("RuntimeException")) }
+    @Test fun probeExAnyException() { assertTrue(openOldV6Error().contains("Exception")) }
+    @Test fun probeExAnyError() { assertTrue(openOldV6Error().contains("Error")) }
+    @Test fun probeExCannot() { assertTrue(openOldV6Error().contains("cannot", true)) }
+    @Test fun probeExFailed() { assertTrue(openOldV6Error().contains("failed", true)) }
+    @Test fun probeExVersion() { assertTrue(openOldV6Error().contains("version", true)) }
 }
