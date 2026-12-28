@@ -41,20 +41,15 @@ class RoomMigrationTest {
 
     private val context get() = RuntimeEnvironment.getApplication()
 
-    private fun schemaFile(dbClass: String, version: Int): File {
-        val rel = "schemas/$dbClass/$version.json"
-        var dir: File? = File(".").absoluteFile
-        while (dir != null) {
-            for (candidate in listOf(File(dir, rel), File(dir, "app/$rel"))) {
-                if (candidate.isFile) return candidate
-            }
-            dir = dir.parentFile
-        }
-        error("schema file not found: $rel (cwd=${File(".").absolutePath})")
+    private fun schema(dbClass: String, version: Int): JSONObject {
+        // Schema JSON copies live in src/test/resources (Robolectric changes
+        // the working directory, so filesystem paths to app/schemas break).
+        val stream = javaClass.classLoader
+            ?.getResourceAsStream("$dbClass/$version.json")
+            ?: error("schema resource not found: $dbClass/$version.json")
+        return JSONObject(stream.bufferedReader().readText())
+            .getJSONObject("database")
     }
-
-    private fun schema(dbClass: String, version: Int): JSONObject =
-        JSONObject(schemaFile(dbClass, version).readText()).getJSONObject("database")
 
     /** Create a database file at [version] using the exported schema, then seed it. */
     private fun createOldDatabase(
@@ -272,29 +267,4 @@ class RoomMigrationTest {
         }
     }
 
-    @Test fun stageSchemaLoad() {
-        assertEquals(6, schema("io.nekohasekai.sagernet.database.SagerDatabase", 6).getInt("version"))
-    }
-
-    @Test fun stageCreatePublicOnly() {
-        val file = createOldDatabase(
-            "io.nekohasekai.sagernet.database.preference.PublicDatabase", 1
-        ) { }
-        assertTrue(file.isFile)
-    }
-
-    @Test fun stageCreateSagerV6SeededOnly() {
-        val file = createOldDatabase(
-            "io.nekohasekai.sagernet.database.SagerDatabase", 6
-        ) { seedSager(it, 6) }
-        assertTrue(file.isFile)
-    }
-
-    @Test fun stageMigrateV6NoopOnly() {
-        val file = createOldDatabase(
-            "io.nekohasekai.sagernet.database.SagerDatabase", 6
-        ) { seedSager(it, 6) }
-        migrateToCurrent(file, 6)
-        assertTrue(file.isFile)
-    }
 }
