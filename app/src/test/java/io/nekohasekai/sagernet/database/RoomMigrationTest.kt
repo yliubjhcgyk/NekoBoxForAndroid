@@ -96,6 +96,20 @@ class RoomMigrationTest {
             .allowMainThreadQueries()
             .build()
 
+    @Test fun stageContext() { assertTrue(context.packageName.isNotEmpty()) }
+    @Test fun stageSchemaFile() {
+        assertTrue(schemaFile("io.nekohasekai.sagernet.database.SagerDatabase", 6).isFile)
+    }
+    @Test fun stageCreateOld() {
+        val f = createOldDatabase("io.nekohasekai.sagernet.database.SagerDatabase", 6) { seedSager(it, 6) }
+        assertTrue(f.length() > 0)
+    }
+    @Test fun stageOpenInMemory() {
+        val db = Room.inMemoryDatabaseBuilder(context, SagerDatabase::class.java)
+            .allowMainThreadQueries().build()
+        try { assertEquals(6, db.openHelper.writableDatabase.version) } finally { db.close() }
+    }
+
     @Test fun migrateFromV1() = migrateFrom(1)
     @Test fun migrateFromV2() = migrateFrom(2)
     @Test fun migrateFromV3() = migrateFrom(3)
