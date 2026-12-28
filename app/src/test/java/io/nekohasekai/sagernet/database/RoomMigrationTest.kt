@@ -96,9 +96,15 @@ class RoomMigrationTest {
             .allowMainThreadQueries()
             .build()
 
-    @Test
-    fun sagerDatabaseMigratesFromEveryHistoricalVersion() {
-        for (version in 1..6) {
+    @Test fun migrateFromV1() = migrateFrom(1)
+    @Test fun migrateFromV2() = migrateFrom(2)
+    @Test fun migrateFromV3() = migrateFrom(3)
+    @Test fun migrateFromV4() = migrateFrom(4)
+    @Test fun migrateFromV5() = migrateFrom(5)
+    @Test fun migrateFromV6() = migrateFrom(6)
+
+    private fun migrateFrom(version: Int) {
+        run {
             val file = createOldDatabase(
                 "io.nekohasekai.sagernet.database.SagerDatabase", version
             ) { seedSager(it, version) }
