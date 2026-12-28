@@ -271,39 +271,45 @@ class RoomMigrationTest {
                 assertEquals(1, cursor.getInt(0))
             }
         }
-    }
-
-
+    
     // TEMP diagnostic probes, remove before merge
-    @Test fun probeResourceContextLoader() {
-        val s = Thread.currentThread().contextClassLoader
-            ?.getResourceAsStream("io.nekohasekai.sagernet.database.SagerDatabase/6.json")
-        assertTrue(s != null)
+    @Test fun probeReopenReadonlyV6() {
+        val f = createOldDatabase(
+            "io.nekohasekai.sagernet.database.SagerDatabase", 6) { seedSager(it, 6) }
+        SQLiteDatabase.openDatabase(f.absolutePath, null,
+            SQLiteDatabase.OPEN_READONLY).use { }
     }
-    @Test fun probeResourceSystemLoader() {
-        val s = ClassLoader.getSystemResourceAsStream(
-            "io.nekohasekai.sagernet.database.SagerDatabase/6.json")
-        assertTrue(s != null)
+    @Test fun probeVersionV6() {
+        val f = createOldDatabase(
+            "io.nekohasekai.sagernet.database.SagerDatabase", 6) { seedSager(it, 6) }
+        SQLiteDatabase.openDatabase(f.absolutePath, null,
+            SQLiteDatabase.OPEN_READONLY).use { assertEquals(6, it.version) }
     }
-    @Test fun probeSchemaParse() {
-        schema("io.nekohasekai.sagernet.database.SagerDatabase", 6)
-    }
-    @Test fun probeCreateOldV6() {
-        createOldDatabase("io.nekohasekai.sagernet.database.SagerDatabase", 6) {}
-    }
-    @Test fun probeSeedV6() {
-        createOldDatabase("io.nekohasekai.sagernet.database.SagerDatabase", 6) {
-            seedSager(it, 6)
+    @Test fun probePragmaTablesV6() {
+        val f = createOldDatabase(
+            "io.nekohasekai.sagernet.database.SagerDatabase", 6) { seedSager(it, 6) }
+        SQLiteDatabase.openDatabase(f.absolutePath, null,
+            SQLiteDatabase.OPEN_READONLY).use { raw ->
+            for (t in listOf("proxy_groups", "proxy_entities", "rules")) {
+                var n = 0
+                raw.rawQuery("PRAGMA table_info(`$t`)", null).use { c ->
+                    while (c.moveToNext()) n++
+                }
+                assertTrue("$t columns=$n", n > 0)
+            }
         }
     }
-    @Test fun probeMigrateV6Noop() {
+    @Test fun probeHelperOpenV6() {
         val f = createOldDatabase(
             "io.nekohasekai.sagernet.database.SagerDatabase", 6) { seedSager(it, 6) }
-        migrateToCurrent(f, 6)
-    }
-    @Test fun probeAssertSchemaV6() {
-        val f = createOldDatabase(
-            "io.nekohasekai.sagernet.database.SagerDatabase", 6) { seedSager(it, 6) }
-        assertSchemaMatches(f, "io.nekohasekai.sagernet.database.SagerDatabase", 6)
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(f.absolutePath)
+                .callback(object : SupportSQLiteOpenHelper.Callback(6) {
+                    override fun onCreate(db: SupportSQLiteDatabase) {}
+                    override fun onUpgrade(db: SupportSQLiteDatabase,
+                        oldVersion: Int, newVersion: Int) {}
+                }).build())
+        try { helper.writableDatabase } finally { helper.close() }
     }
 }
