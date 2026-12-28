@@ -271,4 +271,30 @@ class RoomMigrationTest {
             }
         }
     }
+
+    @Test fun stageSchemaLoad() {
+        assertEquals(6, schema("io.nekohasekai.sagernet.database.SagerDatabase", 6).getInt("version"))
+    }
+
+    @Test fun stageCreatePublicOnly() {
+        val file = createOldDatabase(
+            "io.nekohasekai.sagernet.database.preference.PublicDatabase", 1
+        ) { }
+        assertTrue(file.isFile)
+    }
+
+    @Test fun stageCreateSagerV6SeededOnly() {
+        val file = createOldDatabase(
+            "io.nekohasekai.sagernet.database.SagerDatabase", 6
+        ) { seedSager(it, 6) }
+        assertTrue(file.isFile)
+    }
+
+    @Test fun stageMigrateV6NoopOnly() {
+        val file = createOldDatabase(
+            "io.nekohasekai.sagernet.database.SagerDatabase", 6
+        ) { seedSager(it, 6) }
+        migrateToCurrent(file, 6)
+        assertTrue(file.isFile)
+    }
 }
