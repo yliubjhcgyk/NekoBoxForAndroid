@@ -5,7 +5,9 @@ import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.room.migration.Migration
-import androidx.sqlite.db.framework.FrameworkSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -115,19 +117,27 @@ class RoomMigrationTest {
 
     /** Apply the production migration chain from [version] up to 6 in place. */
     private fun migrateToCurrent(file: File, version: Int) {
-        val raw = SQLiteDatabase.openDatabase(
-            file.absolutePath, null, SQLiteDatabase.OPEN_READWRITE
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(file.absolutePath)
+                .callback(object : SupportSQLiteOpenHelper.Callback(version) {
+                    override fun onCreate(db: SupportSQLiteDatabase) {}
+                    override fun onUpgrade(
+                        db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int,
+                    ) {}
+                })
+                .build()
         )
-        val db = FrameworkSQLiteDatabase(raw)
         try {
+            val db = helper.writableDatabase
             if (version <= 1) SagerDatabase.MIGRATION_1_2.migrate(db)
             if (version <= 2) SagerDatabase.MIGRATION_2_3.migrate(db)
             if (version <= 3) autoMigration(3, 4).migrate(db)
             if (version <= 4) autoMigration(4, 5).migrate(db)
             if (version <= 5) autoMigration(5, 6).migrate(db)
-            raw.version = 6
+            db.version = 6
         } finally {
-            raw.close()
+            helper.close()
         }
     }
 
