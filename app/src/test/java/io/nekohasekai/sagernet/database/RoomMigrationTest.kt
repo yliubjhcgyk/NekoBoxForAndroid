@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.database
 
+import android.app.Application
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
@@ -26,15 +27,21 @@ import java.nio.file.Files
  * migration before it reaches a user phone (where DatabaseGuard would block).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], application = Application::class)
 class RoomMigrationTest {
 
     private val context get() = RuntimeEnvironment.getApplication()
 
     private fun schemaFile(dbClass: String, version: Int): File {
         val rel = "schemas/$dbClass/$version.json"
-        return listOf(File(rel), File("app/$rel")).firstOrNull { it.isFile }
-            ?: error("schema file not found: $rel (cwd=${File(".").absolutePath})")
+        var dir: File? = File(".").absoluteFile
+        while (dir != null) {
+            for (candidate in listOf(File(dir, rel), File(dir, "app/$rel"))) {
+                if (candidate.isFile) return candidate
+            }
+            dir = dir.parentFile
+        }
+        error("schema file not found: $rel (cwd=${File(".").absolutePath})")
     }
 
     /** Create a database file at [version] using the exported schema, then seed it. */
