@@ -266,3 +266,59 @@ class StageIdentityProbesTest {
         try { assertEquals(6, db.openHelper.writableDatabase.version) } finally { db.close() }
     }
 }
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
+class StageExceptionKeywordProbesTest {
+    private val context get() = RuntimeEnvironment.getApplication()
+
+    private fun openOldV6Error(): String {
+        val rel = "schemas/io.nekohasekai.sagernet.database.SagerDatabase/6.json"
+        var dir: File? = File(".").absoluteFile
+        var schemaFile: File? = null
+        while (dir != null && schemaFile == null) {
+            for (c in listOf(File(dir, rel), File(dir, "app/$rel"))) if (c.isFile) schemaFile = c
+            dir = dir.parentFile
+        }
+        val schema = JSONObject(schemaFile!!.readText()).getJSONObject("database")
+        val file = File(context.filesDir, "probe-kw-${System.nanoTime()}.db")
+        val raw = SQLiteDatabase.openOrCreateDatabase(file, null)
+        val entities = schema.getJSONArray("entities")
+        for (i in 0 until entities.length()) {
+            val e = entities.getJSONObject(i)
+            val table = e.getString("tableName")
+            raw.execSQL(e.getString("createSql").replace("\${TABLE_NAME}", table))
+            val indices = e.optJSONArray("indices")
+            if (indices != null) for (j in 0 until indices.length()) {
+                raw.execSQL(indices.getJSONObject(j).getString("createSql").replace("\${TABLE_NAME}", table))
+            }
+        }
+        val setup = schema.getJSONArray("setupQueries")
+        for (i in 0 until setup.length()) raw.execSQL(setup.getString(i))
+        raw.version = 6
+        raw.close()
+        val db = Room.databaseBuilder(context, SagerDatabase::class.java, file.absolutePath)
+            .addMigrations(SagerDatabase.MIGRATION_1_2, SagerDatabase.MIGRATION_2_3)
+            .allowMainThreadQueries().build()
+        return try {
+            db.openHelper.writableDatabase
+            "NO-ERROR"
+        } catch (t: Throwable) {
+            var msg = ""
+            var cur: Throwable? = t
+            while (cur != null) { msg += cur.javaClass.simpleName + ": " + (cur.message ?: "") + " | "; cur = cur.cause }
+            msg
+        } finally { db.close() }
+    }
+
+    @Test fun probeExIdentityHash() { assertTrue(openOldV6Error().contains("identity", true)) }
+    @Test fun probeExDataIntegrity() { assertTrue(openOldV6Error().contains("data integrity", true)) }
+    @Test fun probeExTableInfo() { assertTrue(openOldV6Error().contains("TableInfo", true)) }
+    @Test fun probeExMigrationHandle() { assertTrue(openOldV6Error().contains("Migration didn't", true)) }
+    @Test fun probeExNoSuchTable() { assertTrue(openOldV6Error().contains("no such table", true)) }
+    @Test fun probeExUnableOpen() { assertTrue(openOldV6Error().contains("unable to open", true)) }
+    @Test fun probeExReadonly() { assertTrue(openOldV6Error().contains("readonly", true)) }
+    @Test fun probeExExpectedFound() { assertTrue(openOldV6Error().contains("Expected", true)) }
+    @Test fun probeExIllegalState() { assertTrue(openOldV6Error().contains("IllegalStateException")) }
+    @Test fun probeExSqliteException() { assertTrue(openOldV6Error().contains("SQLiteException")) }
+}
