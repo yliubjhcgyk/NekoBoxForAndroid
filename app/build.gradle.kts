@@ -39,6 +39,12 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+    sourceSets {
+        // Exported Room schemas as test assets for MigrationTestHelper.
+        getByName("test") {
+            assets.srcDirs("schemas")
+        }
+    }
 }
 
 dependencies {
@@ -92,6 +98,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // Robolectric runs real Room/SQLite on the JVM for migration tests.
     testImplementation("org.robolectric:robolectric:4.16.1")
+    testImplementation("androidx.room:room-testing:2.8.5")
+    testImplementation("androidx.test:core:1.6.1")
     // Real org.json implementation for JVM unit tests (the Android stub throws).
     testImplementation("org.json:json:20240303")
 }
