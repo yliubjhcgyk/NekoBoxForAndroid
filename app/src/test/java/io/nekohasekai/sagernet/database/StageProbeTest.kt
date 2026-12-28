@@ -118,3 +118,92 @@ class StageFileProbesTest {
         assertTrue(file.isFile)
     }
 }
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
+class StageOpenOldProbesTest {
+    private val context get() = RuntimeEnvironment.getApplication()
+
+    private fun createOld(version: Int, seed: Boolean, name: String): File {
+        val rel = "schemas/io.nekohasekai.sagernet.database.SagerDatabase/$version.json"
+        var dir: File? = File(".").absoluteFile
+        var schemaFile: File? = null
+        while (dir != null && schemaFile == null) {
+            for (c in listOf(File(dir, rel), File(dir, "app/$rel"))) if (c.isFile) schemaFile = c
+            dir = dir.parentFile
+        }
+        val schema = JSONObject(schemaFile!!.readText()).getJSONObject("database")
+        val file = File(context.filesDir, name)
+        file.delete()
+        val db = SQLiteDatabase.openOrCreateDatabase(file, null)
+        val entities = schema.getJSONArray("entities")
+        for (i in 0 until entities.length()) {
+            val e = entities.getJSONObject(i)
+            val table = e.getString("tableName")
+            db.execSQL(e.getString("createSql").replace("\${TABLE_NAME}", table))
+            val indices = e.optJSONArray("indices")
+            if (indices != null) for (j in 0 until indices.length()) {
+                db.execSQL(indices.getJSONObject(j).getString("createSql").replace("\${TABLE_NAME}", table))
+            }
+        }
+        val setup = schema.getJSONArray("setupQueries")
+        for (i in 0 until setup.length()) db.execSQL(setup.getString(i))
+        if (seed) {
+            db.insertOrThrow("proxy_groups", null, ContentValues().apply {
+                put("id", 7L); put("userOrder", 1L); put("ungrouped", 0)
+                put("name", "seed-group"); put("type", 0); put("order", 0)
+                if (version >= 2) { put("isSelector", 1); put("frontProxy", -1L); put("landingProxy", -1L) }
+            })
+            db.insertOrThrow("proxy_entities", null, ContentValues().apply {
+                put("id", 11L); put("groupId", 7L); put("type", 4); put("userOrder", 1L)
+                put("tx", 100L); put("rx", 200L); put("status", 1); put("ping", 42)
+                put("uuid", "seed-uuid")
+            })
+            db.insertOrThrow("rules", null, ContentValues().apply {
+                put("id", 3L); put("name", "seed-rule")
+                if (version >= 6) put("config", "seed-config")
+                put("userOrder", 1L); put("enabled", 1); put("domains", "example.com")
+                put("ip", ""); put("port", ""); put("sourcePort", ""); put("network", "")
+                put("source", ""); put("protocol", ""); put("outbound", 0); put("packages", "")
+            })
+        }
+        db.version = version
+        db.close()
+        return file
+    }
+
+    private fun openRoom(file: File): SagerDatabase =
+        Room.databaseBuilder(context, SagerDatabase::class.java, file.absolutePath)
+            .addMigrations(SagerDatabase.MIGRATION_1_2, SagerDatabase.MIGRATION_2_3)
+            .allowMainThreadQueries().build()
+
+    @Test fun probeOpenOldV6UnseededRoom() {
+        val db = openRoom(createOld(6, false, "probe-open6.db"))
+        try { assertEquals(6, db.openHelper.writableDatabase.version) } finally { db.close() }
+    }
+
+    @Test fun probeOpenOldV6SeededRoomOpenOnly() {
+        val db = openRoom(createOld(6, true, "probe-open6s.db"))
+        try { assertEquals(6, db.openHelper.writableDatabase.version) } finally { db.close() }
+    }
+
+    @Test fun probeSeededV6DaoGroups() {
+        val db = openRoom(createOld(6, true, "probe-dao-g.db"))
+        try { assertEquals(1, db.groupDao().allGroups().size) } finally { db.close() }
+    }
+
+    @Test fun probeSeededV6DaoProxies() {
+        val db = openRoom(createOld(6, true, "probe-dao-p.db"))
+        try { assertEquals(1, db.proxyDao().getByGroup(7L).size) } finally { db.close() }
+    }
+
+    @Test fun probeSeededV6DaoRules() {
+        val db = openRoom(createOld(6, true, "probe-dao-r.db"))
+        try { assertEquals(1, db.rulesDao().allRules().size) } finally { db.close() }
+    }
+
+    @Test fun probeOpenOldV5SeededRoomOpenOnly() {
+        val db = openRoom(createOld(5, true, "probe-open5s.db"))
+        try { assertEquals(6, db.openHelper.writableDatabase.version) } finally { db.close() }
+    }
+}
