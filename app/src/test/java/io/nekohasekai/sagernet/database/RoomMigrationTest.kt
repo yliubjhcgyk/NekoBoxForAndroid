@@ -15,7 +15,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.File
-import java.nio.file.Files
 
 /**
  * Real Room migration tests: build an old-version database file from the
@@ -47,7 +46,10 @@ class RoomMigrationTest {
     /** Create a database file at [version] using the exported schema, then seed it. */
     private fun createOldDatabase(dbClass: String, version: Int, seed: (SQLiteDatabase) -> Unit): File {
         val schema = JSONObject(schemaFile(dbClass, version).readText()).getJSONObject("database")
-        val file = File(Files.createTempDirectory("room-mig").toFile(), "test.db")
+        // Keep the file inside the app sandbox: Room/Robolectric native SQLite
+        // cannot open database files under the system temp directory.
+        val file = File(context.filesDir, "room-mig-$dbClass-$version-${System.nanoTime()}.db")
+        file.parentFile?.mkdirs()
         val db = SQLiteDatabase.openOrCreateDatabase(file, null)
         val entities = schema.getJSONArray("entities")
         for (i in 0 until entities.length()) {
