@@ -273,5 +273,37 @@ class RoomMigrationTest {
         }
     }
 
-}
 
+    // TEMP diagnostic probes, remove before merge
+    @Test fun probeResourceContextLoader() {
+        val s = Thread.currentThread().contextClassLoader
+            ?.getResourceAsStream("io.nekohasekai.sagernet.database.SagerDatabase/6.json")
+        assertTrue(s != null)
+    }
+    @Test fun probeResourceSystemLoader() {
+        val s = ClassLoader.getSystemResourceAsStream(
+            "io.nekohasekai.sagernet.database.SagerDatabase/6.json")
+        assertTrue(s != null)
+    }
+    @Test fun probeSchemaParse() {
+        schema("io.nekohasekai.sagernet.database.SagerDatabase", 6)
+    }
+    @Test fun probeCreateOldV6() {
+        createOldDatabase("io.nekohasekai.sagernet.database.SagerDatabase", 6) {}
+    }
+    @Test fun probeSeedV6() {
+        createOldDatabase("io.nekohasekai.sagernet.database.SagerDatabase", 6) {
+            seedSager(it, 6)
+        }
+    }
+    @Test fun probeMigrateV6Noop() {
+        val f = createOldDatabase(
+            "io.nekohasekai.sagernet.database.SagerDatabase", 6) { seedSager(it, 6) }
+        migrateToCurrent(f, 6)
+    }
+    @Test fun probeAssertSchemaV6() {
+        val f = createOldDatabase(
+            "io.nekohasekai.sagernet.database.SagerDatabase", 6) { seedSager(it, 6) }
+        assertSchemaMatches(f, "io.nekohasekai.sagernet.database.SagerDatabase", 6)
+    }
+}
