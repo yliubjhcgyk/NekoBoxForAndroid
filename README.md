@@ -44,6 +44,8 @@ Get the latest build from
 **Most phones should pick the `arm64-v8a` package**; `armeabi-v7a` is for old
 32-bit devices, `x86` / `x86_64` for emulators. Each release ships
 `SHA256SUMS.txt` for integrity checks.
+You can also add this repository to
+[Obtainium](https://github.com/ImranR98/Obtainium) to track updates.
 
 **Google Play 版本自 2024 年 5 月起已被第三方控制，为非开源版本，请不要下载。
 The Google Play version has been controlled by a third party since May 2024
