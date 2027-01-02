@@ -66,3 +66,14 @@ URLTest 组定时测试、QUIC 嗅探误识别。注册 Room 数据库 1→2、2
 真机清单验证通过（Xiaomi 13 / Android 16，日志无崩溃、超时与
 DNS 失败，Hysteria2/VLESS/直连流量正常）。回退版本 v1.7.19
 同签名可直接覆盖安装。sing-box 1.15 仍为 beta，未进入本版。
+
+## v1.7.21（2027-01-02）
+
+sing-box 内核升级至 1.14.13：修复 Hysteria2 关闭 SNI 时的证书校验
+与多余 SNI、libbox 网络接口刷新死锁、昂贵/受限网络匹配、空 UDP
+数据报保留。修复 wifiState 平台回调未防护在新内核启动期被上抛为
+启动失败（所有节点打不开）：Wi-Fi 信息读取失败返回空值，永不中断
+服务启动。README 增加 Android 开发者验证高级流程指引（本项目不
+注册，官方高级流程与 ADB 两条路）与英文 Obtainium 说明。geosite
+数据库钉版更新至 20270102015221（上游删除旧钉版 release）。
+真机清单验证通过（Xiaomi 13 / Android 16，入站/出站/DNS 记录齐全）。
