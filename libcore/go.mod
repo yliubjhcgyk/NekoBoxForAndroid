@@ -100,3 +100,7 @@ replace github.com/sagernet/sing-box => ../../sing-box
 replace github.com/sagernet/sing-quic => ../../sing-quic
 
 replace golang.org/x/mobile => ../../mobile
+
+replace github.com/sagernet/sing => github.com/sagernet/sing v0.9.7-0.20261215065025-7151e5119da6
+
+replace github.com/sagernet/sing-tun => github.com/sagernet/sing-tun v0.9.7-0.20261226025414-09853d2cb194

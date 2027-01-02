@@ -246,3 +246,7 @@ gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
 gopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
 lukechampine.com/blake3 v1.3.0 h1:sJ3XhFINmHSrYCgl958hscfIa3bw8x4DqMP3u1YvoYE=
 lukechampine.com/blake3 v1.3.0/go.mod h1:0OFRp7fBtAylGVCO40o87sbupkyIGgbpv1+M1k1LM6k=
+github.com/sagernet/sing v0.9.7-0.20261215065025-7151e5119da6 h1:LAZcfYky0CCqfleRGw+ooh4/HljQGZ9TVYdQ3aYDRJQ=
+github.com/sagernet/sing v0.9.7-0.20261215065025-7151e5119da6/go.mod h1:K3Owt3xPhHugvlnlPPxZJ/exXdaJfEPOTNorGk4AXjo=
+github.com/sagernet/sing-tun v0.9.7-0.20261226025414-09853d2cb194 h1:YEuZDiZOlHIfmbQcNeY7QP+Hhezi9bijBjuGtfD2ht4=
+github.com/sagernet/sing-tun v0.9.7-0.20261226025414-09853d2cb194/go.mod h1:oJMkxLEjgoJ/o9ngJiozzn7Ol/w2Vk20lEKxXtHj+08=
