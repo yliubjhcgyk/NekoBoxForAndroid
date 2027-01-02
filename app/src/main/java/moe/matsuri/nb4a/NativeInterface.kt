@@ -1,5 +1,6 @@
 package moe.matsuri.nb4a
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -91,6 +92,7 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
     }
 
     // TODO: 'getter for connectionInfo: WifiInfo!' is deprecated
+    @SuppressLint("MissingPermission")
     override fun wifiState(): String {
         // sing-box 1.14.13 calls this during start and propagates
         // exceptions as start failure; without ACCESS_WIFI_STATE
