@@ -21,8 +21,8 @@ echo "$SHA256_GEOIP  geoip.db" | sha256sum -c -
 xz -9 geoip.db
 
 ####
-VERSION_GEOSITE=20261220040742
-SHA256_GEOSITE=4d35d3f6b199c843fc1fd68a7d5033ab1d4ab034cf96e2dcae036fee7c4316d8
+VERSION_GEOSITE=20270102015221
+SHA256_GEOSITE=779d93188bd92708f7c73f612b6cee83eaa67bc9b2fd4dcc9efbe23e14fd6b9a
 echo VERSION_GEOSITE=$VERSION_GEOSITE
 echo -n $VERSION_GEOSITE > geosite.version.txt
 curl -fLSsO https://github.com/SagerNet/sing-geosite/releases/download/$VERSION_GEOSITE/geosite.db
