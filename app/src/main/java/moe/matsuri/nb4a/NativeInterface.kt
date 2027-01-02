@@ -92,10 +92,16 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
 
     // TODO: 'getter for connectionInfo: WifiInfo!' is deprecated
     override fun wifiState(): String {
-        val wifiManager =
-            app.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        val connectionInfo = wifiManager.connectionInfo
-        return "${connectionInfo.ssid},${connectionInfo.bssid}"
+        // sing-box 1.14.13 calls this during start and propagates
+        // exceptions as start failure; without ACCESS_WIFI_STATE
+        // connectionInfo throws SecurityException and no node opens.
+        // Never let a Wi-Fi info lookup kill service start.
+        return runCatching {
+            val wifiManager =
+                app.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+            val connectionInfo = wifiManager.connectionInfo
+            "${connectionInfo.ssid},${connectionInfo.bssid}"
+        }.getOrDefault(",")
     }
 
     // Platform interface table for sing-box (libbox GetInterfaces
